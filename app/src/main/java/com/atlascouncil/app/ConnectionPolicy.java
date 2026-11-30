@@ -10,7 +10,31 @@ public final class ConnectionPolicy {
     public static final String CHATGPT_URL = "https://chatgpt.com/";
     public static final String WORK_URL = "https://chatgpt.com/?surface=work";
     private static final String REMOTE_HOST = "athalai-mobile.sshrrgoktas.workers.dev";
+    private static final int MAX_PORT = 65535;
     private ConnectionPolicy() {}
+
+    /** Server URL'nin yapılı ve güvenli bir format olduğunu doğrular. */
+    public static boolean isValidServerUrl(String url) {
+        if (url == null || url.trim().isEmpty()) return false;
+        try {
+            URI uri = new URI(url.trim());
+            if (!("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))) return false;
+            if (uri.getPort() != -1 && (uri.getPort() < 1 || uri.getPort() > MAX_PORT)) return false;
+            if (uri.getUserInfo() != null) return false;
+            if (uri.getRawQuery() != null) return false;
+            if (uri.getRawFragment() != null) return false;
+            if (!uri.getRawPath().isEmpty() && !"/".equals(uri.getRawPath())) return false;
+            String host = uri.getHost();
+            if (host == null) return false;
+            // IP adresleri için private check
+            if (isPrivateIpv4(host)) return true;
+            // Hostname validasyonu: boş olamaz, nokta içermeliyiz, konumlu etiketler yasak
+            if (!host.contains(".")) return false;
+            return !host.startsWith("-") && !host.endsWith(".");
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     public static URI parse(String input) {
         if (input == null || input.trim().length() > 256) throw new IllegalArgumentException();

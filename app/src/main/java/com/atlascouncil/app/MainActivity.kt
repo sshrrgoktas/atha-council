@@ -167,6 +167,7 @@ class MainActivity: Activity(), TextToSpeech.OnInitListener {
  private fun callNativeModel(id:String,message:String){
   val bearer=accessToken
   if(bearer.isNullOrBlank()){councilCallback(id,JSONObject().put("error","ChatGPT oturumu bağlı değil"));return}
+  if(!bearer.startsWith("sk-")&&!bearer.contains("openai")){councilCallback(id,JSONObject().put("error","Geçersiz erişim belirteci formatı"));return}
   Thread {
    var conn:HttpURLConnection?=null
    try {
@@ -433,8 +434,10 @@ class MainActivity: Activity(), TextToSpeech.OnInitListener {
  private fun sendMessage() {
   val bearer=accessToken
   if(bearer.isNullOrBlank()){status.text="Önce ChatGPT ile giriş yap.";return}
+  if(!bearer.startsWith("sk-")&&!bearer.contains("openai")){status.text="Geçersiz erişim belirteci";return}
   val message=prompt.text.toString().trim()
   if(message.isBlank()){status.text="Önce bir mesaj yaz.";return}
+  if(message.length()>1000){status.text="Mesaj çok uzun (maks 1000 karakter)";return}
   reply.text="Model yanıtı bekleniyor…"
   Thread {
    try {
@@ -479,6 +482,7 @@ class MainActivity: Activity(), TextToSpeech.OnInitListener {
    updateStatus.text="Yeni sürüm kontrol ediliyor…"
    sendUpdateResult("checking",null,"Güncelleme kontrol ediliyor…")
   }
+  if(currentVersion()<=0){runOnUiThread{updateStatus.text="Sürüm bilgisi alınamadı";sendUpdateResult("error",null,"Sürüm numarası çözülemedi")};return}
   Thread {
    try {
     val conn=URL("https://api.github.com/repos/sshrrgoktas/atha-council/releases/tags/latest-debug").openConnection() as HttpURLConnection
