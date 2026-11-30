@@ -148,7 +148,7 @@ async function handleCopilotRoute(request,env) {
     if(!env.COPILOT_BRIDGE_URL||!env.COPILOT_BRIDGE_SECRET)return failure(503,"Copilot bridge offline");
     let data;try{data=await request.json()}catch{return failure(400,"Invalid JSON")}
     if(typeof data?.message!=="string"||!data.message.trim()||data.message.length>4000)return failure(400,"Invalid message");
-    const allowed=new Set(["human","chatgpt","gemini","copilot","claude","grok","deepseek","meta"]);
+    const allowed=new Set(["human","chatgpt","gemini","copilot","claude","grok","deepseek","meta","opencode"]);
     if(data.context!==undefined&&(!Array.isArray(data.context)||data.context.length>20))return failure(400,"Invalid context");
     const context=[];
     for(const item of data.context||[]){

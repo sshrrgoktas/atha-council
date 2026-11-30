@@ -1,0 +1,1 @@
+Added "opencode" to the `allowed` speaker ID set in `worker/production.js` (line 151). This single-line edit acknowledges the OpenCode participant in council chat interactions, relating to the user's council request: "Gemini sana söylemedim opencodeun yazdığına bak."
