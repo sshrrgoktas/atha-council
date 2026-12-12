@@ -16,7 +16,7 @@ test("Web edits NEVER trigger signed APK publication",()=>{
   assert.doesNotMatch(section,/worker\/\*\*|copilot-bridge\/\*\*|test\/\*\*|README\.md|'\*\*'/);
  }
  assert.match(workflow,/on:\n  push:\n    branches: \[main\]\n    paths:/);
- assert.match(workflow,/if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'/);
+ assert.match(workflow,/if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'/);
 });
 test("APK version only increments on a qualifying Android build; preserves signing",()=>{
  assert.match(gradle,/versionCode = \(System\.getenv\("GITHUB_RUN_NUMBER"\)\?\.toIntOrNull\(\) \?: 1\)/);

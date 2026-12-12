@@ -44,32 +44,39 @@ jobs:
       - name: Check actual mobile work UI in Chrome
         run: node test/work-ui-smoke.cjs
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         with:
+          retention-days: 1
           name: athalai-work-ui-preview
           path: ui-preview/*.png
       - uses: actions/setup-java@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           distribution: temurin
           java-version: '17'
       - name: Verify Android SDK
+        if: github.event_name == 'workflow_dispatch'
         run: |
           test -d "$ANDROID_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           gradle-version: '8.10.2'
       - name: Build debug APK for internal checks
+        if: github.event_name == 'workflow_dispatch'
         run: gradle :app:assembleDebug --stacktrace --no-daemon
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
+          retention-days: 1
           name: atha-council-debug-test
           path: app/build/outputs/apk/debug/*.apk
       # Repository signing secrets configured; trigger signed production artifact.
       - name: Check signing credentials
         id: signing
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: |
           if [[ -n "$ATLAS_KEYSTORE_BASE64" && -n "$ATLAS_KEYSTORE_PASSWORD" && -n "$ATLAS_KEY_ALIAS" && -n "$ATLAS_KEY_PASSWORD" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
